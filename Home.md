@@ -95,7 +95,7 @@ static Map<String,String> subAttributesOfAChild = new HashMap<String, String>();
 		}	
 	}
 	
-	public static void getObjectvalues(){
+	public static Map<String,List<String>> getObjectvalues(){
 		Map<String, List<String>> FinalMapObjects=new HashMap<>();
 		//System.out.println("List --> " + listValues);
 		for(int l=0;l<listValues.size();l++){
@@ -110,6 +110,7 @@ static Map<String,String> subAttributesOfAChild = new HashMap<String, String>();
 //			List<String> ObjectProperties=new ArrayList<String>();
 //			ObjectProperties.add(entry.getValue());
 		}
+		return FinalMapObjects;
 			
 		}
 	}
