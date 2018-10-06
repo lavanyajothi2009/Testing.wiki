@@ -1,3 +1,12 @@
+package Test.Practise;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -15,7 +24,8 @@ public class TestMethod {
 	
 public static String DynamicUserInputpageName="Login";
 static boolean IsPageFoundFlag=false;
-
+static List<Map<String,String>> listValues=new ArrayList(); // List that stores child attributes of all child in a page
+static Map<String,String> subAttributesOfAChild = new HashMap<String, String>(); //Map that stores Attribute and its value of each child node
 	public static void main(String[] args) throws ParserConfigurationException, SAXException, IOException {
 		
 		File xmlPath=new File("C:\\Users\\rl\\workspace\\Practise\\src\\main\\java\\Utility\\OR.xml");
@@ -27,14 +37,13 @@ static boolean IsPageFoundFlag=false;
 		NodeList TotalPageTagNodes=doc.getElementsByTagName("Page");
 		System.out.println("Number of Page tags in Browser =  " + TotalPageTagNodes.getLength());
 		fetchPageNodeElements(TotalPageTagNodes);
-		
+		getObjectvalues();
 	}
 		
 	private static  void fetchPageNodeElements(NodeList TotalPageTagNodes) {
 		//List<Map<String,Map<String,String>>> listValues=new ArrayList();
 		//Map<String, Map<String,String>> childNodeAttributesAndValues=new HashMap<String, Map<String,String>>();
-		Map<String,String> subAttributesOfAChild = new HashMap<String, String>(); //Map that stores Attribute and its value of each child node
-		List<Map<String,String>> listValues=new ArrayList(); // List that stores child attributes of all child in a page
+		
 		/*
 		 * Iterating the page tag nodes under the browser
 		 */
@@ -65,14 +74,12 @@ static boolean IsPageFoundFlag=false;
 												Node ChildAttriNode=childAttributes.item(k);
 												subAttributesOfAChild.put(ChildAttriNode.getNodeName(), ChildAttriNode.getNodeValue());
 													}
-											//System.out.println("Sub Map1 values are --> " + subAttributesOfAChild);
-											//childNodeAttributesAndValues.put("Child Node ", subAttributesOfAChild);
 											listValues.add(subAttributesOfAChild);
-											//System.out.println("master Map Values of each itr  -->> " + childNodeAttributesAndValues);
+											System.out.println("Sub Map1 values are --> " + subAttributesOfAChild);
+											System.out.println("List --- >>   "+ listValues);
 												}
-										
 											}	
-									//System.out.println("List --- >>   "+ listValues);
+									
 									
 										}
 								}
@@ -84,20 +91,27 @@ static boolean IsPageFoundFlag=false;
 			}
 			
 			}	
+			
 		}	
-		
+	}
+	
+	public static void getObjectvalues(){
 		Map<String, List<String>> FinalMapObjects=new HashMap<>();
+		//System.out.println("List --> " + listValues);
 		for(int l=0;l<listValues.size();l++){
-			Map<String,String> myMapValues=listValues.get(l);
-			for(Map.Entry<String, String> entry:myMapValues.entrySet()){
-			System.out.println(entry.getKey() + " = " + entry.getValue());
-			List<String> ObjectProperties=new ArrayList<String>();
-			ObjectProperties.add(entry.getValue());
+			
+			
+			
+//			Map<String,String> myMapValues=listValues.get(l);
+//			for(Map.Entry<String, String> entry:myMapValues.entrySet()){
+//			System.out.println(entry.getKey() + " = " + entry.getValue());
+//			
+//			
+//			List<String> ObjectProperties=new ArrayList<String>();
+//			ObjectProperties.add(entry.getValue());
 		}
 			
 		}
-
 	}
-	
 
-}
+
