@@ -1,59 +1,103 @@
-Welcome to the Testing wiki!
 
-public class sample {
-	public static String pageName="Login";
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
+
+public class TestMethod {
+
 	
-	Map<String, List<String>> map=new HashMap<String, List<String>>();
-	
+public static String DynamicUserInputpageName="Login";
+static boolean IsPageFoundFlag=false;
+
 	public static void main(String[] args) throws ParserConfigurationException, SAXException, IOException {
+		
 		File xmlPath=new File("C:\\Users\\rl\\workspace\\Practise\\src\\main\\java\\Utility\\OR.xml");
 		DocumentBuilderFactory dbFactory=DocumentBuilderFactory.newInstance();
 		DocumentBuilder dBuilder=dbFactory.newDocumentBuilder();
 		Document doc=dBuilder.parse(xmlPath);
 		doc.getDocumentElement().normalize();
-		System.out.println("Root element :"+doc.getDocumentElement().getNodeName() +doc.getDocumentElement().getAttribute("Key") );
-		NodeList pagetagnodes=doc.getElementsByTagName("Page");
-		System.out.println("Number of Page tags in Browser =  " + pagetagnodes.getLength());
-//		fetchPageNodeElements(pagetagnodes);
-		for(int i=0;i<pagetagnodes.getLength();i++){
-			Node NthpageTag =pagetagnodes.item(i);
-			//System.out.println("child node is " + Npage.getNodeName());
+		System.out.println("Root element :"+doc.getDocumentElement().getNodeName() + "  Key value of Browser is " + doc.getDocumentElement().getAttribute("Key") );
+		NodeList TotalPageTagNodes=doc.getElementsByTagName("Page");
+		System.out.println("Number of Page tags in Browser =  " + TotalPageTagNodes.getLength());
+		fetchPageNodeElements(TotalPageTagNodes);
+		
+	}
+		
+	private static  void fetchPageNodeElements(NodeList TotalPageTagNodes) {
+		//List<Map<String,Map<String,String>>> listValues=new ArrayList();
+		//Map<String, Map<String,String>> childNodeAttributesAndValues=new HashMap<String, Map<String,String>>();
+		Map<String,String> subAttributesOfAChild = new HashMap<String, String>(); //Map that stores Attribute and its value of each child node
+		List<Map<String,String>> listValues=new ArrayList(); // List that stores child attributes of all child in a page
+		/*
+		 * Iterating the page tag nodes under the browser
+		 */
+		for(int i=0;i<TotalPageTagNodes.getLength();i++){
+			Node NthpageTag =TotalPageTagNodes.item(i);
+			if(NthpageTag.hasAttributes()){
+			Element e=(Element)NthpageTag;
+			if(e.getAttribute("Key").equals(DynamicUserInputpageName)){
 				if(NthpageTag.getNodeType()==Node.ELEMENT_NODE){
-					System.out.println("Nth page Node name is  " + NthpageTag.getNodeName()+"; value = "+  NthpageTag.getTextContent());
-					//check all attributes
-						if(NthpageTag.hasAttributes()){
-							Element e=(Element)NthpageTag;
-							System.out.println("Key Value of page is "+ e.getAttribute("Key"));
-							//if(e.getAttribute("Key").equalsIgnoreCase(pageName)){
-								if(NthpageTag.hasChildNodes()){
+					//System.out.println("Nth page Node name is  " + NthpageTag.getNodeName()+"; value = "+  NthpageTag.getTextContent());
+					
 									NodeList ChildElements = NthpageTag.getChildNodes();
+									if(NthpageTag.hasChildNodes()){
+										/*
+										 * Iterating child nodes under a page tag
+										 */
 									for(int j=0;j<ChildElements.getLength();j++){
 										Node childTagNode=ChildElements.item(j);
 										if(childTagNode.getNodeType()==Node.ELEMENT_NODE){
 											Element child=(Element)childTagNode;
 											NamedNodeMap childAttributes = child.getAttributes();
-											System.out.println("Node name of child Attribute " +child.getNodeName());
+											subAttributesOfAChild.put("Type Of WebElement", child.getNodeName());
+											
+											/*
+											 * Iterating child attributes of each child node
+											 */
 											for(int k=0;k<childAttributes.getLength();k++){
 												Node ChildAttriNode=childAttributes.item(k);
-												System.out.println(ChildAttriNode.getNodeName()+ " = " + ChildAttriNode.getNodeValue());	
+												subAttributesOfAChild.put(ChildAttriNode.getNodeName(), ChildAttriNode.getNodeValue());
 													}
+											//System.out.println("Sub Map1 values are --> " + subAttributesOfAChild);
+											//childNodeAttributesAndValues.put("Child Node ", subAttributesOfAChild);
+											listValues.add(subAttributesOfAChild);
+											//System.out.println("master Map Values of each itr  -->> " + childNodeAttributesAndValues);
 												}
+										
 											}	
+									//System.out.println("List --- >>   "+ listValues);
+									
 										}
 								}
-						}			
-				}					
-	}
-	
-	public static void getLocatorOftheObject(String objectName){
+				IsPageFoundFlag=true;
+				break;
+						}	
+			else{
+				System.out.println(DynamicUserInputpageName + "Page is not found");
+			}
+			
+			}	
+		}	
 		
-		
-	}
-	
-	
-	public static void loadAttributesOfAPage(){
-		
-		
+		Map<String, List<String>> FinalMapObjects=new HashMap<>();
+		for(int l=0;l<listValues.size();l++){
+			Map<String,String> myMapValues=listValues.get(l);
+			for(Map.Entry<String, String> entry:myMapValues.entrySet()){
+			System.out.println(entry.getKey() + " = " + entry.getValue());
+			List<String> ObjectProperties=new ArrayList<String>();
+			ObjectProperties.add(entry.getValue());
+		}
+			
+		}
+
 	}
 	
 
+}
