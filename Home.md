@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -24,6 +25,28 @@ public class TestMethod {
 	
 public static String DynamicUserInputpageName="Login";
 static boolean IsPageFoundFlag=false;
+static List<Map<String,String>> MasterListOfAllObjectsOfPage=new ArrayList<Map<String,String>>(); // List that stores child attributes of all child in a page
+	
+	public static final List<String> CheckLocatorType(){
+		 List<String> ListOfLocatorTypes=new ArrayList<String>();
+		 ListOfLocatorTypes.add("ID");
+		 ListOfLocatorTypes.add("xpath");
+		 ListOfLocatorTypes.add("name");
+		 ListOfLocatorTypes.add("classname");
+		 ListOfLocatorTypes.add("LinkText");
+		 ListOfLocatorTypes.add("partialLinkText");
+		 ListOfLocatorTypes.add("CSS");
+		return ListOfLocatorTypes;
+	}
+	
+	public static final List<String> CheckElementType(){
+		List<String> ListOfElementsType=new ArrayList<String>();
+		ListOfElementsType.add("WebElement");
+		ListOfElementsType.add("WebEdit");
+		ListOfElementsType.add("WebList");
+		ListOfElementsType.add("WebButton");
+		return ListOfElementsType;
+	}
 
 	public static void main(String[] args) throws ParserConfigurationException, SAXException, IOException {
 		
@@ -40,8 +63,6 @@ static boolean IsPageFoundFlag=false;
 	}
 		
 	private static  void fetchPageNodeElements(NodeList TotalPageTagNodes) {
-		//List<Map<String,Map<String,String>>> listValues=new ArrayList();
-		//Map<String, Map<String,String>> childNodeAttributesAndValues=new HashMap<String, Map<String,String>>();
 		
 		/*
 		 * Iterating the page tag nodes under the browser
@@ -56,8 +77,6 @@ static boolean IsPageFoundFlag=false;
 					
 									NodeList ChildElements = NthpageTag.getChildNodes();
 									if(NthpageTag.hasChildNodes()){
-										
-										List<Map<String,String>> listValues=new ArrayList<Map<String,String>>(); // List that stores child attributes of all child in a page
 										
 										/*
 										 * Iterating child nodes under a page tag
@@ -77,12 +96,12 @@ static boolean IsPageFoundFlag=false;
 												Node ChildAttriNode=childAttributes.item(k);
 												subAttributesOfAChild.put(ChildAttriNode.getNodeName(), ChildAttriNode.getNodeValue());			
 													}
-											listValues.add(subAttributesOfAChild);
+											MasterListOfAllObjectsOfPage.add(subAttributesOfAChild);
 											//System.out.println("Sub Map1 values are --> " + subAttributesOfAChild);
 								
 												}
 											}	
-									System.out.println("L1 -->>>> " + listValues);
+									//System.out.println("L1 -->>>> " + listValues);
 								}
 				IsPageFoundFlag=true;
 				break;
@@ -98,23 +117,99 @@ static boolean IsPageFoundFlag=false;
 	}
 	
 	public static Map<String,List<String>> getObjectvalues(){
-		Map<String, List<String>> FinalMapObjects=new HashMap<>();
-		//System.out.println("List --> " + listValues);
-	//	for(int l=0;l<listValues.size();l++){
-			
-			
-			
-//			Map<String,String> myMapValues=listValues.get(l);
-//			for(Map.Entry<String, String> entry:myMapValues.entrySet()){
-//			System.out.println(entry.getKey() + " = " + entry.getValue());
-//			
-//			
-//			List<String> ObjectProperties=new ArrayList<String>();
-//			ObjectProperties.add(entry.getValue());
+		Map<String,List<String>> myMapOfObjects=new HashMap<>(); // Map which will have a Object mapped to its attributes of all objects in a page
 		
-		return FinalMapObjects;
+		
+		
+		/*
+		 * List that has the possible types of Locator, this will be compared with the object attributes and finds out the type of the Object Locator type
+		 */
+		List<String> locators= CheckLocatorType();
+		
+		/*
+		 * List that has the possible types Elements, this will be compared with the object attributes and finds out the type of the Object Element type
+		 */
+		List<String> typeOfElements=CheckElementType();
+		
+		System.out.println("L1 -->> " + MasterListOfAllObjectsOfPage);
+		
+		/*
+		 * Iterating the List - final list which consists of all Objects of a Page
+		 */
+		for(int i=0;i<MasterListOfAllObjectsOfPage.size();i++){
 			
-		}
+			/*
+			 * List - sortedListValues to get the Attributes of an Object in ordered way which should capture 0 -Key, 1- LogicalName, 2- Locator, 3-TypeOfElement
+			 */
+			
+			List<Map<String,String>> sortListValues=new ArrayList<>();
+			
+			
+			Map<String,String> SingleMapObject=MasterListOfAllObjectsOfPage.get(i); 
+			
+			List<Map<String,String>> tempList=new ArrayList<>(); // temp list which captures all attributes of single object 
+			
+			for(Map.Entry<String, String> mapItr:SingleMapObject.entrySet()){
+				Map<String,String> tempMap=new HashMap<String,String>(); // temp map which gets each attributes and its values of an object
+				tempMap.put(mapItr.getKey(), mapItr.getValue());
+				tempList.add(tempMap);
+				//System.out.println("Temp map" + tempMap);
+			}
+			System.out.println("Temp List -->> " + tempList);	
+			for(int list=0;list<tempList.size();list++){
+				//System.out.println("Temp list per iteration --->>  " + l1.get(list));
+				if(tempList.get(list).containsKey("Key")){
+					sortListValues.add(tempList.get(list));
+				}
+			}
+			for(int list=0;list<tempList.size();list++){
+				if(tempList.get(list).containsKey("LogicalName")){
+					sortListValues.add(tempList.get(list));
+				}
+			}
+			for(int list=0;list<tempList.size();list++){
+				for(int j=0;j<locators.size();j++){
+					if(tempList.get(list).containsKey(locators.get(j))){
+						sortListValues.add(tempList.get(list));
+					}
+				}
+			}
+			for(int list=0;list<tempList.size();list++){
+				for(int e=0;e<typeOfElements.size();e++){
+					if(tempList.get(list).containsValue(typeOfElements.get(e))){
+						sortListValues.add(tempList.get(list));
+					}
+				}
+			}
+			System.out.println("sorted list -->> " + sortListValues);
+			
+			//for(int f=0;f<sortListValues.size();f++){
+				
+				List<String> ObjectValues=new ArrayList<String>(); // List that will store Attribute values of an object
+				
+				//System.out.println("Values in sorted are -->  " + sortListValues.get(f));
+				ObjectValues.add(sortListValues.get(1).get("LogicalName"));
+				Map<String, String> LocatorValueAndpair = sortListValues.get(2);
+				for(Map.Entry<String, String> LocKeypair:LocatorValueAndpair.entrySet()){
+					ObjectValues.add(LocKeypair.getKey());
+					ObjectValues.add(LocKeypair.getValue());
+				}
+				Map<String, String> ElementType = sortListValues.get(3);
+				for(Map.Entry<String, String> ElementPair:ElementType.entrySet()){
+					ObjectValues.add(ElementPair.getValue());
+				}
+				
+				//System.out.println("Object Values in the List -->> " + ObjectValues);
+				myMapOfObjects.put(sortListValues.get(0).get("Key"), ObjectValues);
+				
+//			}
+			
+			}
+		System.out.println("Final Map is " + myMapOfObjects);
+
+		return myMapOfObjects;
 	}
+	
+}
 
 
