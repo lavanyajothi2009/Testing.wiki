@@ -4,15 +4,16 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
@@ -26,7 +27,39 @@ public class TestMethod {
 public static String DynamicUserInputpageName="Login";
 static boolean IsPageFoundFlag=false;
 static List<Map<String,String>> MasterListOfAllObjectsOfPage=new ArrayList<Map<String,String>>(); // List that stores child attributes of all child in a page
-	
+
+static WebDriver driver;
+
+public static WebElement findElement(int x,String Locatorpath){
+	WebElement element =null;
+	switch (x){
+	case 1:
+		element=driver.findElement(By.id(Locatorpath));
+		break;
+	case 2:
+		element=driver.findElement(By.className(Locatorpath));
+		break;
+	case 3:
+		element=driver.findElement(By.name(Locatorpath));
+		break;
+	case 4:
+		element=driver.findElement(By.tagName(Locatorpath));
+		break;
+	case 5:
+		element=driver.findElement(By.xpath(Locatorpath));
+		break;
+	case 6:
+		element=driver.findElement(By.cssSelector(Locatorpath));
+		break;
+	case 7:
+		element=driver.findElement(By.linkText(Locatorpath));
+		break;
+	case 8:
+		element=driver.findElement(By.partialLinkText(Locatorpath));
+		break;
+		}
+	return element;	
+	}
 	public static final List<String> CheckLocatorType(){
 		 List<String> ListOfLocatorTypes=new ArrayList<String>();
 		 ListOfLocatorTypes.add("ID");
@@ -97,8 +130,7 @@ static List<Map<String,String>> MasterListOfAllObjectsOfPage=new ArrayList<Map<S
 												subAttributesOfAChild.put(ChildAttriNode.getNodeName(), ChildAttriNode.getNodeValue());			
 													}
 											MasterListOfAllObjectsOfPage.add(subAttributesOfAChild);
-											//System.out.println("Sub Map1 values are --> " + subAttributesOfAChild);
-								
+											//System.out.println("Sub Map1 values are --> " + subAttributesOfAChild);			
 												}
 											}	
 									//System.out.println("L1 -->>>> " + listValues);
@@ -108,18 +140,14 @@ static List<Map<String,String>> MasterListOfAllObjectsOfPage=new ArrayList<Map<S
 						}	
 			else{
 				System.out.println(DynamicUserInputpageName + "Page is not found");
-			}
-			
+					}
+				}		
 			}	
-			
-		}	
 		}
 	}
 	
 	public static Map<String,List<String>> getObjectvalues(){
 		Map<String,List<String>> myMapOfObjects=new HashMap<>(); // Map which will have a Object mapped to its attributes of all objects in a page
-		
-		
 		
 		/*
 		 * List that has the possible types of Locator, this will be compared with the object attributes and finds out the type of the Object Locator type
